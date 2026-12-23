@@ -38,7 +38,7 @@ h2{font-size:clamp(2.1rem,5vw,3.4rem)}
 table{width:100%;border-collapse:collapse}th,td{padding:.8rem 1rem;text-align:right;border-bottom:1px solid #e6e9fb}th:first-child{text-align:left}
 thead th{background:var(--navy);color:var(--yellow);text-transform:uppercase;font-size:.8rem;letter-spacing:.08em}tbody tr:hover{background:#fff8e2}
 .note{margin-top:2rem;background:#fff5cf;border-left:5px solid var(--orange);border-radius:12px;padding:1.2rem 1.4rem}.note h3{font-size:1.25rem}.note ol{margin:.6rem 0 0;padding-left:1.2rem}
-.cta{background:linear-gradient(150deg,var(--blue),var(--navy));color:#fff;text-align:center;padding:5rem 1.25rem}.cta img{width:220px;margin:0 auto 1rem}
+.cta{background:linear-gradient(150deg,var(--blue),var(--navy));color:#fff;text-align:center;padding:5rem 1.25rem}.cta img{width:220px;margin:0 auto 1rem}.cta h2{margin-bottom:1.5rem}
 .phones{display:flex;justify-content:center;flex-wrap:wrap;gap:1rem}
 .phones a{font:clamp(1.8rem,5vw,3rem) Anton,sans-serif;text-decoration:none;border:2px solid var(--yellow);border-radius:999px;padding:.3rem 1.8rem}.phones a:hover{background:var(--yellow);color:var(--ink)}
 .fab{display:none}
@@ -65,7 +65,8 @@ footer{background:linear-gradient(145deg,#101057,#070630 65%);color:#c4c6e8;padd
 .foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:clamp(1.5rem,4vw,3rem)}.foot h3{color:var(--yellow);font-size:1.15rem;margin-bottom:.85rem}.foot p{margin:.4rem 0;max-width:24rem}
 .foot a{display:block;text-decoration:none;padding:.3rem 0;transition:color .2s}.foot a:hover{color:var(--yellow)}.foot a.brand{display:flex;color:#fff;padding:0}.foot .brand img{width:68px}
 .foot-badge{display:inline-block;margin-top:1rem;padding:.3rem .7rem;border:1px solid rgba(255,198,26,.4);border-radius:999px;color:var(--yellow);font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.foot-contact a{color:#fff;font-weight:700}.legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;border-top:1px solid rgba(255,255,255,.14);margin-top:2.5rem;padding-top:1.2rem;font-size:.85rem}
+.foot-contact a{color:#fff;font-weight:700}.legal{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem 1rem;border-top:1px solid rgba(255,255,255,.14);margin-top:2.5rem;padding-top:1.2rem;font-size:.85rem}
+.back-to-top{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--yellow);border-radius:50%;color:var(--yellow);font-size:1.5rem;line-height:1;text-decoration:none}.back-to-top:hover{background:var(--yellow);color:var(--ink)}
 .card:nth-child(n){transition:transform .2s,box-shadow .2s}
 .js .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}.js .reveal.in,.js .reveal:focus-within{opacity:1;transform:none}
 .js .card.reveal{transition:opacity .6s ease,transform .6s ease,box-shadow .2s ease}.js .card.reveal.in:hover{transform:translateY(-6px)}
