@@ -1,10 +1,21 @@
 (function () {
   "use strict";
-  var nav = document.getElementById("nav"), burger = document.getElementById("burger");
+  var nav = document.getElementById("nav"), burger = document.getElementById("burger"), links = document.getElementById("links");
+  document.documentElement.classList.add("has-nav");
+  function setMenu(open) {
+    nav.classList.toggle("open", open);
+    burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
   function solid() { nav.classList.toggle("solid", window.scrollY > 30); }
   solid(); window.addEventListener("scroll", solid, { passive: true });
-  burger.addEventListener("click", function () { burger.setAttribute("aria-expanded", nav.classList.toggle("open")); });
-  document.getElementById("links").addEventListener("click", function (e) { if (e.target.closest("a")) { nav.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); } });
+  burger.addEventListener("click", function () { setMenu(!nav.classList.contains("open")); });
+  links.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("click", function (e) { if (nav.classList.contains("open") && !nav.contains(e.target)) setMenu(false); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); burger.focus(); }
+  });
+  window.addEventListener("resize", function () { if (window.innerWidth > 960 && nav.classList.contains("open")) setMenu(false); });
   document.getElementById("yr").textContent = new Date().getFullYear();
   var hero = document.querySelector(".hero video"), wide = window.matchMedia("(min-aspect-ratio: 1/1)");
   function pick() {
@@ -21,8 +32,11 @@
 
   /* reveal on scroll */
   if (!still && "IntersectionObserver" in window) {
+    var cards = document.querySelector(".cards");
+    cards.classList.remove("reveal");
+    document.querySelectorAll(".cards .card,.sec > .eyebrow,.sec > h2,.sec > .intro,.packs,.note,.cta > img,.cta > h2,.cta > p,.cta > .phones,.foot > *").forEach(function (el) { el.classList.add("reveal"); });
     document.documentElement.classList.add("js");
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: 0.08 });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: 0 });
     document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
   }
 

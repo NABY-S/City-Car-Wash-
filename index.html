@@ -8,15 +8,16 @@
 <meta name="theme-color" content="#0c0b45">
 <link rel="icon" href="assets/img/logo.png">
 <link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=3">
 </head>
 <body>
+<a class="skip-link" href="#top">Skip to content</a>
 <header class="nav" id="nav">
   <a class="brand" href="#top"><img src="assets/img/logo.png" alt=""><span>City <b>Car Wash</b></span></a>
-  <button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i><i></i></button>
-  <nav id="links"><a href="#services">Services</a><a href="#steam">Steam detailing</a><a href="#prices">Prices</a><a href="#contact">Contact</a><a class="btn" href="tel:+233246817689">Call now</a></nav>
+  <button id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span>Menu</span><span class="burger-icon" aria-hidden="true"><i></i><i></i><i></i></span></button>
+  <nav id="links" aria-label="Main navigation"><a href="#services">Services</a><a href="#steam">Steam detailing</a><a href="#prices">Prices</a><a href="#contact">Contact</a><a class="btn" href="tel:+233246817689">Call now</a></nav>
 </header>
-<main id="top">
+<main id="top" tabindex="-1">
 <section class="hero">
   <h1 class="sr">City Car Wash: steam wash and detailing in Ghana</h1>
   <video muted loop playsinline webkit-playsinline autoplay preload="auto" poster="assets/img/hero-poster.jpg" aria-label="Cars being washed at City Car Wash"></video>
@@ -36,7 +37,7 @@
 </section>
 <section class="band">
   <img class="par" src="https://images.pexels.com/photos/6873098/pexels-photo-6873098.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600&amp;h=1000&amp;fit=crop" alt="" loading="lazy">
-  <div class="reveal"><p class="eyebrow">Monday to Sunday</p><h2>Open every day</h2><p>From early morning until around 9 pm.</p><a class="btn btn-lg" href="tel:+233246817689">Call before you come</a></div>
+  <div class="reveal"><p class="eyebrow">Monday - Sunday</p><h2>Open every day</h2><p>Closes at 9 PM.</p><p>Feel free to come</p></div>
 </section>
 <section id="prices" class="sec">
   <p class="eyebrow dark">Clear pricing</p><h2>Price list</h2>
@@ -44,23 +45,23 @@
   <p id="price-status" class="intro" role="status">Loading prices. Please call us if they do not appear.</p>
   <div id="price-content" hidden>
     <div class="packs" id="price-packs"></div>
-    <div class="table"><table><thead><tr><th>Vehicle</th><th>Wash</th><th>Engine</th><th>Blow</th><th>Under</th></tr></thead><tbody id="price-rows"></tbody></table></div>
+    <div class="table" tabindex="0" role="region" aria-label="Vehicle wash prices"><table><thead><tr><th>Vehicle</th><th>Wash</th><th>Engine</th><th>Blow</th><th>Under</th></tr></thead><tbody id="price-rows"></tbody></table></div>
   </div>
   <p class="intro">For paint correction, waxing, tyre and rim care, call us for a price.</p>
   <div class="note"><h3>Kindly take note</h3><ol><li>Take all your valuable belongings with you before parking.</li><li>Examine your car with the manager in charge before and after the wash.</li><li>Management will not be liable for any damages if these are not met.</li></ol></div>
 </section>
 <section id="contact" class="cta">
   <img src="assets/img/logo.png" alt="City Car Wash logo">
-  <h2>Ready for a wash?</h2><p>Open Monday to Sunday, early morning to about 9 pm.</p>
+  <h2>Ready for a wash?</h2><p>Open Monday - Sunday, Closes at 9 PM.</p>
   <div class="phones"><a href="tel:+233246817689">024 681 7689</a><a href="tel:+233209895920">020 989 5920</a></div>
 </section>
 </main>
 <footer>
   <div class="foot">
-    <div><a class="brand" href="#top"><img src="assets/img/logo.png" alt=""><span>City <b>Car Wash</b></span></a><p>Car washing, steam cleaning and detailing in Ghana.</p></div>
+    <div class="foot-brand"><a class="brand" href="#top"><img src="assets/img/logo.png" alt=""><span>City <b>Car Wash</b></span></a><p>Car washing, steam cleaning and detailing in Ghana.</p><span class="foot-badge">Open every day</span></div>
     <nav aria-label="Quick links"><h3>Quick links</h3><a href="#top">Home</a><a href="#services">Services</a><a href="#steam">Steam detailing</a><a href="#prices">Prices</a><a href="#contact">Contact</a></nav>
-    <div><h3>Working hours</h3><p>Monday to Sunday<br>Early morning to about 9 pm</p></div>
-    <div><h3>Call us</h3><a href="tel:+233246817689">024 681 7689</a><a href="tel:+233209895920">020 989 5920</a></div>
+    <div><h3>Working hours</h3><p>Open Monday - Sunday<br>Closes at 9 PM.</p></div>
+    <div class="foot-contact"><h3>Call us</h3><a href="tel:+233246817689">024 681 7689</a><a href="tel:+233209895920">020 989 5920</a></div>
   </div>
   <div class="legal"><span>© <span id="yr">2026</span> City Car Wash</span><span>Developed by The Consultant</span></div>
 </footer>
@@ -68,6 +69,6 @@
 <script src="admin/config.js?v=2"></script>
 <script src="assets/js/price-defaults.js"></script>
 <script src="assets/js/public-prices.js"></script>
-<script src="assets/js/main.js"></script>
+<script src="assets/js/main.js?v=3"></script>
 </body>
 </html>
