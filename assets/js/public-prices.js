@@ -35,9 +35,24 @@
       card.className = "pack" + (index === 0 ? " hot" : "");
       card.appendChild(element("h3", pkg.title));
       card.appendChild(element("p", pkg.description));
+      var groups = new Map();
       offered.forEach(function (type) {
-        list.appendChild(element("dt", type.name));
-        list.appendChild(element("dd", "GH₵" + amount(type[pkg.key])));
+        var price = Number(type[pkg.key]);
+        if (!groups.has(price)) groups.set(price, []);
+        groups.get(price).push(type.name);
+      });
+      groups.forEach(function (names, price) {
+        var term = document.createElement("dt");
+        if (names.length === 1) {
+          term.textContent = names[0];
+        } else {
+          var details = document.createElement("details");
+          details.appendChild(element("summary", names.length + " vehicle types"));
+          details.appendChild(element("span", names.join(", ")));
+          term.appendChild(details);
+        }
+        list.appendChild(term);
+        list.appendChild(element("dd", "GH₵" + amount(price)));
       });
       card.appendChild(list);
       packs.appendChild(card);

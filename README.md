@@ -5,7 +5,7 @@ No build step: upload this folder to Vercel, Netlify or any web host.
 The dashboard is not linked from the public website; staff can access it directly at
 `https://YOUR-DOMAIN/admin/index.html` and should bookmark that address. It remains on the same host and requires staff authentication.
 
-The dashboard starts in **demo mode** (sample data, saved only in your browser).
+Demo mode is disabled. To use sample data in one browser, leave the Supabase settings empty and set `DEMO` to `true` in `admin/config.js`.
 
 ## Connect Supabase
 1. Create a project at supabase.com.
@@ -15,7 +15,8 @@ The dashboard starts in **demo mode** (sample data, saved only in your browser).
 4. Authentication > Users > Add user: your email and a password (tick auto-confirm).
 5. SQL Editor: run `supabase/make-admin.sql` after changing the email in it to yours.
 6. Project Settings > API: copy the Project URL and the anon/publishable key into `admin/config.js`.
-   This configuration is also loaded by the public website. Never use the service_role / secret key there.
+   Set `DEMO` to `false` for live use. This configuration is also loaded by the public website. Never use the service_role / secret key there.
+   If the previous configuration still appears after an update, hard-refresh the page.
 7. Authentication > URL Configuration: set the Site URL to your website and add
    `https://YOUR-DOMAIN/admin/index.html` (and `/admin/`) to Redirect URLs, for password reset.
 
