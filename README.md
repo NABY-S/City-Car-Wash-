@@ -2,6 +2,8 @@
 
 `index.html` is the public website. `admin/index.html` is the staff dashboard.
 No build step: upload this folder to Vercel, Netlify or any web host.
+The dashboard is not linked from the public website; staff can access it directly at
+`https://YOUR-DOMAIN/admin/index.html` and should bookmark that address. It remains on the same host and requires staff authentication.
 
 The dashboard starts in **demo mode** (sample data, saved only in your browser).
 
