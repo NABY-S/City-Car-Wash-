@@ -7,7 +7,12 @@
   document.getElementById("links").addEventListener("click", function (e) { if (e.target.closest("a")) { nav.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); } });
   document.getElementById("yr").textContent = new Date().getFullYear();
   var hero = document.querySelector(".hero video"), wide = window.matchMedia("(min-aspect-ratio: 1/1)");
-  function pick() { hero.src = "assets/video/" + (wide.matches ? "hero-wide.mp4" : "hero.mp4"); if (hero.autoplay) hero.play().catch(function () {}); }
+  function pick() {
+    hero.src = "assets/video/" + (wide.matches ? "hero-wide.mp4" : "hero.mp4");
+    if (hero.autoplay) hero.play().catch(function (error) {
+      if (error.name !== "AbortError") console.warn("Hero video could not autoplay:", error);
+    });
+  }
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) hero.removeAttribute("autoplay");
   pick(); if (wide.addEventListener) wide.addEventListener("change", pick);
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("video").forEach(function (v) { v.removeAttribute("autoplay"); v.pause(); });

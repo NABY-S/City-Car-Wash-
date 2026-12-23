@@ -14,6 +14,7 @@ h2{font-size:clamp(2.1rem,5vw,3.4rem)}
 .btn-line{background:transparent;color:#fff!important;border-color:rgba(255,255,255,.6)}
 .hero{position:relative;height:72vh;height:72svh;min-height:380px;background:var(--navy);overflow:hidden}
 .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;will-change:transform}
+.hero video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 .hero::after{content:"";position:absolute;inset:0 0 auto;height:150px;background:linear-gradient(rgba(12,11,69,.75),transparent);pointer-events:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .eyebrow{color:var(--yellow);font-weight:800;text-transform:uppercase;letter-spacing:.18em;font-size:.8rem;margin:0 0 .6rem}.eyebrow.dark{color:#b7450d}

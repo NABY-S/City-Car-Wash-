@@ -19,7 +19,7 @@
 <main id="top">
 <section class="hero">
   <h1 class="sr">City Car Wash: steam wash and detailing in Ghana</h1>
-  <video muted loop playsinline autoplay preload="auto" poster="assets/img/hero-poster.jpg" aria-label="Cars being washed at City Car Wash"></video>
+  <video muted loop playsinline webkit-playsinline autoplay preload="auto" poster="assets/img/hero-poster.jpg" aria-label="Cars being washed at City Car Wash"></video>
 </section>
 <div class="strip" aria-hidden="true">Body · Engine · Under · Paint correction · Tyres · Hoovering · Waxing · Rims</div>
 <section id="services" class="sec">
@@ -41,12 +41,11 @@
 <section id="prices" class="sec">
   <p class="eyebrow dark">Clear pricing</p><h2>Price list</h2>
   <p class="intro">All prices in Ghana cedis (GH₵).</p>
-  <div class="packs reveal">
-    <div class="pack hot"><h3>Premium service</h3><p>Body, engine, under, seat, ceiling and vacuum</p><dl><dt>Saloon</dt><dd>GH₵120</dd><dt>4x4</dt><dd>GH₵150</dd></dl></div>
-    <div class="pack"><h3>Interior service</h3><p>Seat, ceiling and vacuum</p><dl><dt>Saloon</dt><dd>GH₵100</dd><dt>4x4</dt><dd>GH₵120</dd></dl></div>
-    <div class="pack"><h3>Vacuum only</h3><p>Quick interior clean-up</p><dl><dt>Vacuum</dt><dd>GH₵30</dd></dl></div>
+  <p id="price-status" class="intro" role="status">Loading prices. Please call us if they do not appear.</p>
+  <div id="price-content" hidden>
+    <div class="packs" id="price-packs"></div>
+    <div class="table"><table><thead><tr><th>Vehicle</th><th>Wash</th><th>Engine</th><th>Blow</th><th>Under</th></tr></thead><tbody id="price-rows"></tbody></table></div>
   </div>
-  <div class="table"><table><thead><tr><th>Vehicle</th><th>Wash</th><th>Engine</th><th>Blow</th><th>Under</th></tr></thead><tbody><tr><th scope="row">Motorbike (Motto)</th><td>15</td><td>–</td><td>–</td><td>–</td></tr><tr><th scope="row">Aboboya</th><td>20</td><td>–</td><td>–</td><td>–</td></tr><tr><th scope="row">Saloon</th><td>20</td><td>20</td><td>15</td><td>20</td></tr><tr><th scope="row">SUV / 4x4</th><td>30</td><td>30</td><td>25</td><td>30</td></tr><tr><th scope="row">Sprinter</th><td>40</td><td>40</td><td>30</td><td>40</td></tr><tr><th scope="row">Mini Kia</th><td>20</td><td>20</td><td>15</td><td>20</td></tr><tr><th scope="row">Kia Bongo</th><td>30</td><td>30</td><td>25</td><td>30</td></tr><tr><th scope="row">Kia Mighty</th><td>40</td><td>40</td><td>35</td><td>40</td></tr><tr><th scope="row">Coaster Bus</th><td>60</td><td>60</td><td>50</td><td>60</td></tr><tr><th scope="row">Kia Rhino</th><td>50</td><td>50</td><td>40</td><td>50</td></tr><tr><th scope="row">Heavy Duty</th><td>100</td><td>–</td><td>90</td><td>–</td></tr><tr><th scope="row">Urvan</th><td>30</td><td>30</td><td>25</td><td>30</td></tr></tbody></table></div>
   <p class="intro">For paint correction, waxing, tyre and rim care, call us for a price.</p>
   <div class="note"><h3>Kindly take note</h3><ol><li>Take all your valuable belongings with you before parking.</li><li>Examine your car with the manager in charge before and after the wash.</li><li>Management will not be liable for any damages if these are not met.</li></ol></div>
 </section>
@@ -66,6 +65,9 @@
   <div class="legal"><span>© <span id="yr">2026</span> City Car Wash</span><span>Developed by The Consultant</span></div>
 </footer>
 <a class="fab" href="tel:+233246817689">Call us</a>
+<script src="admin/config.js"></script>
+<script src="assets/js/price-defaults.js"></script>
+<script src="assets/js/public-prices.js"></script>
 <script src="assets/js/main.js"></script>
 </body>
 </html>

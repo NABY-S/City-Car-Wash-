@@ -52,15 +52,14 @@
   function ddb() {
     if (mem) return mem;
     try { var s = JSON.parse(localStorage.getItem(DKEY)); if (s && s.records) return (mem = s); } catch (e) {}
-    var t = [["Saloon / Sedan",20,20,15,20,30,120,100],["SUV / 4x4",30,30,25,30,30,150,120],["Motorbike (Motto)",15],["Aboboya",20],["Sprinter",40,40,30,40,30],["Mini Kia",20,20,15,20,30],["Kia Bongo",30,30,25,30,30],["Kia Mighty",40,40,35,40,30],["Coaster Bus",60,60,50,60,30],["Kia Rhino",50,50,40,50,30],["Heavy Duty",100,null,90,null,30],["Urvan",30,30,25,30,30]]
-      .map(function (r, i) { var n = function (k) { return r[k] == null ? null : r[k]; }; return { name: r[0], sort_order: i + 1, wash: n(1), engine: n(2), blow: n(3), under: n(4), vacuum: n(5), premium: n(6), interior: n(7) }; });
+    var t = window.CW_DEFAULT_TYPES.map(function (type) { return Object.assign({}, type); });
     var back = function (n) { return new Date(Date.now() - n * 864e5).toISOString().slice(0, 10); };
     var recs = [[0,"SAMPLE 1","Sample washer A","Saloon / Sedan",["body","engine"],40,"done"],[0,"SAMPLE 2","Sample washer B","SUV / 4x4",["premium"],150,"washing"],[0,"SAMPLE 3","Sample washer A","Motorbike (Motto)",["body"],15,"done"],[1,"SAMPLE 4","Sample washer B","Sprinter",["body","under"],80,"done"],[2,"SAMPLE 5","Sample washer A","Saloon / Sedan",["interior"],100,"done"]]
       .map(function (r, i) { return { id: "d" + i, wash_date: back(r[0]), car_number: r[1], washer_name: r[2], vehicle_type: r[3], services: r[4], amount: r[5], status: r[6], notes: "", created_at: new Date(Date.now() - r[0] * 864e5 - i * 6e5).toISOString() }; });
     mem = { types: t, records: recs, staff: [{ id: "u1", full_name: "Demo Admin", email: "admin@demo.local", role: "admin", active: true }, { id: "u2", full_name: "Demo Attendant", email: "attendant@demo.local", role: "attendant", active: true }] };
     dsave(); return mem;
   }
-  function dsave() { try { localStorage.setItem(DKEY, JSON.stringify(mem)); } catch (e) {} }
+  function dsave() { localStorage.setItem(DKEY, JSON.stringify(mem)); }
   function group(rows, key) { var m = {}; rows.forEach(function (r) { var k = key(r); m[k] = m[k] || { wash_date: r.wash_date, washer_name: r.washer_name, cars: 0, total: 0 }; m[k].cars++; m[k].total += Number(r.amount); }); return Object.keys(m).map(function (k) { return m[k]; }); }
 
   var API = {
@@ -93,7 +92,29 @@
       if (!r.ok) throw new Error("Could not send the reset email. Try again shortly.");
     },
     async types() { if (DEMO) return ddb().types; return sb("/rest/v1/vehicle_types?select=*&order=sort_order"); },
-    async savePrice(name, patch) { if (DEMO) { Object.assign(ddb().types.filter(function (t) { return t.name === name; })[0], patch); return dsave(); } one(await sb("/rest/v1/vehicle_types?name=eq." + encodeURIComponent(name), { method: "PATCH", json: patch, headers: REP })); },
+    async savePrice(name, patch) {
+      if (!isAdmin()) throw new Error("Only an admin can change prices.");
+      if (DEMO) {
+        var db = JSON.parse(JSON.stringify(ddb())), type = db.types.filter(function (t) { return t.name === name; })[0];
+        if (!type) throw new Error("Vehicle not found.");
+        if (patch.name && patch.name !== name && db.types.some(function (t) { return t.name === patch.name; })) throw new Error("That vehicle already exists.");
+        Object.assign(type, patch);
+        if (patch.name) db.records.forEach(function (r) { if (r.vehicle_type === name) r.vehicle_type = patch.name; });
+        localStorage.setItem(DKEY, JSON.stringify(db)); mem = db; return type;
+      }
+      return one(await sb("/rest/v1/vehicle_types?name=eq." + encodeURIComponent(name), { method: "PATCH", json: patch, headers: REP }));
+    },
+    async addType(name) {
+      if (!isAdmin()) throw new Error("Only an admin can change prices.");
+      var type = { name: name, sort_order: types.reduce(function (max, t) { return Math.max(max, t.sort_order); }, 0) + 1 };
+      if (DEMO) {
+        var db = JSON.parse(JSON.stringify(ddb()));
+        if (db.types.some(function (t) { return t.name === name; })) throw new Error("That vehicle already exists.");
+        Object.assign(type, { active: true, wash: null, engine: null, blow: null, under: null, vacuum: null, premium: null, interior: null });
+        db.types.push(type); localStorage.setItem(DKEY, JSON.stringify(db)); mem = db; return type;
+      }
+      return one(await sb("/rest/v1/vehicle_types", { method: "POST", json: type, headers: REP }));
+    },
     async records(date) { if (DEMO) return ddb().records.filter(function (r) { return r.wash_date === date; }).sort(function (a, b) { return b.created_at.localeCompare(a.created_at); }); return sb("/rest/v1/wash_records?wash_date=eq." + encodeURIComponent(date) + "&select=*&order=created_at.desc"); },
     async washers() {
       var rows = DEMO ? ddb().records : await sb("/rest/v1/wash_records?select=washer_name&order=created_at.desc&limit=500");
@@ -185,9 +206,13 @@
     return chosen.reduce(function (sum, s) { return covered.indexOf(s) >= 0 ? sum : sum + Number(t[PRICE_KEY[s]] || 0); }, 0);
   }
   async function recordForm(rec) {
+    try { types = await API.types(); }
+    catch (error) { toast("Could not load current prices: " + error.message, true); return; }
     var names = await API.washers().catch(function () { return []; });
-    var r = rec || { wash_date: day, car_number: "", washer_name: "", vehicle_type: types[0] && types[0].name, services: ["body"], status: "washing", notes: "" };
-    var m = modal("<h3>" + (rec ? "Edit record" : "Add a car") + '</h3><form id="rf"><div class="grid2"><div class="field"><label for="car">Car number</label><input id="car" required maxlength="20" placeholder="e.g. GR 1234-26" value="' + esc(r.car_number) + '"></div><div class="field"><label for="washer">Washer name</label><input id="washer" required maxlength="60" list="washers" autocomplete="off" value="' + esc(r.washer_name) + '"><datalist id="washers">' + names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join("") + '</datalist></div><div class="field"><label for="type">Type of vehicle</label><select id="type">' + types.map(function (t) { return "<option" + (t.name === r.vehicle_type ? " selected" : "") + ">" + esc(t.name) + "</option>"; }).join("") + '</select></div><div class="field"><label for="date">Date</label><input id="date" type="date" required value="' + esc(r.wash_date) + '"></div></div><fieldset><legend>Services</legend><div class="checks">' + Object.keys(SERVICES).map(function (k) { return '<label data-k="' + k + '"><input type="checkbox" value="' + k + '"' + (r.services.indexOf(k) >= 0 ? " checked" : "") + "> " + SERVICES[k] + "</label>"; }).join("") + '</div></fieldset><div class="grid2"><div class="field"><label for="amt">Amount (GH₵)</label><input id="amt" type="number" min="0" step="0.01" inputmode="decimal" required value="' + (rec ? esc(r.amount) : "") + '"><small id="hint"></small></div><div class="field"><label for="st">Status</label><select id="st"><option value="washing">Washing</option><option value="done"' + (r.status === "done" ? " selected" : "") + '>Done</option></select></div></div><div class="field"><label for="notes">Notes (optional)</label><input id="notes" maxlength="200" value="' + esc(r.notes) + '"></div><div class="row"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="save">Save</button></div></form>');
+    var available = types.filter(function (t) { return t.active !== false || rec && t.name === rec.vehicle_type; });
+    if (!available.length) return toast("No active vehicle types. Ask an admin to add or restore one.", true);
+    var r = rec || { wash_date: day, car_number: "", washer_name: "", vehicle_type: available[0].name, services: ["body"], status: "washing", notes: "" };
+    var m = modal("<h3>" + (rec ? "Edit record" : "Add a car") + '</h3><form id="rf"><div class="grid2"><div class="field"><label for="car">Car number</label><input id="car" required maxlength="20" placeholder="e.g. GR 1234-26" value="' + esc(r.car_number) + '"></div><div class="field"><label for="washer">Washer name</label><input id="washer" required maxlength="60" list="washers" autocomplete="off" value="' + esc(r.washer_name) + '"><datalist id="washers">' + names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join("") + '</datalist></div><div class="field"><label for="type">Type of vehicle</label><select id="type">' + available.map(function (t) { return '<option value="' + esc(t.name) + '"' + (t.name === r.vehicle_type ? " selected" : "") + ">" + esc(t.name) + (t.active === false ? " (archived)" : "") + "</option>"; }).join("") + '</select></div><div class="field"><label for="date">Date</label><input id="date" type="date" required value="' + esc(r.wash_date) + '"></div></div><fieldset><legend>Services</legend><div class="checks">' + Object.keys(SERVICES).map(function (k) { return '<label data-k="' + k + '"><input type="checkbox" value="' + k + '"' + (r.services.indexOf(k) >= 0 ? " checked" : "") + "> " + SERVICES[k] + "</label>"; }).join("") + '</div></fieldset><div class="grid2"><div class="field"><label for="amt">Amount (GH₵)</label><input id="amt" type="number" min="0" step="0.01" inputmode="decimal" required value="' + (rec ? esc(r.amount) : "") + '"><small id="hint"></small></div><div class="field"><label for="st">Status</label><select id="st"><option value="washing">Washing</option><option value="done"' + (r.status === "done" ? " selected" : "") + '>Done</option></select></div></div><div class="field"><label for="notes">Notes (optional)</label><input id="notes" maxlength="200" value="' + esc(r.notes) + '"></div><div class="row"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="save">Save</button></div></form>');
     var chosen = function () { return $$(".checks input:checked", m).map(function (i) { return i.value; }); };
     function update(recalc) {
       var t = types.filter(function (x) { return x.name === $("#type", m).value; })[0] || {};
@@ -228,8 +253,51 @@
   async function pricesView() {
     types = await API.types();
     var cols = [["wash", "Wash"], ["engine", "Engine"], ["blow", "Blow"], ["under", "Under"], ["vacuum", "Vacuum"], ["premium", "Premium"], ["interior", "Interior"]];
-    $("#view").innerHTML = '<div class="head"><div><h1>Price list</h1><p>' + (isAdmin() ? "Changes apply to new records in this dashboard. The public website has its own copy in index.html." : "Only the admin can change prices.") + '</p></div></div><div class="panel scroll"><table class="prices"><thead><tr><th>Vehicle</th>' + cols.map(function (c) { return "<th>" + c[1] + "</th>"; }).join("") + "</tr></thead><tbody>" + types.map(function (t) { return "<tr><th>" + esc(t.name) + "</th>" + cols.map(function (c) { return '<td><input type="number" min="0" step="0.01" aria-label="' + esc(t.name + " " + c[1]) + '" data-n="' + esc(t.name) + '" data-c="' + c[0] + '" value="' + (t[c[0]] == null ? "" : esc(t[c[0]])) + '" placeholder="–"' + (isAdmin() ? "" : " disabled") + "></td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
-    $$(".prices input").forEach(function (i) { i.onchange = async function () { var p = {}; p[i.dataset.c] = i.value === "" ? null : Number(i.value); try { await API.savePrice(i.dataset.n, p); toast("Price saved"); } catch (x) { toast(x.message, true); route(); } }; });
+    $("#view").innerHTML = '<div class="head"><div><h1>Price list</h1><p>' + (isAdmin() ? "Prices update the website and new dashboard records. Leave a price blank if it is not offered." : "Only the admin can change prices.") + (DEMO ? " Demo changes are only visible in this browser." : "") + '</p></div>' + (isAdmin() ? '<button class="btn btn-primary" id="add-type">+ Add vehicle</button>' : "") + '</div><div class="panel scroll"><table class="prices"><thead><tr><th>Vehicle</th>' + cols.map(function (c) { return "<th>" + c[1] + "</th>"; }).join("") + (isAdmin() ? "<th>Manage</th>" : "") + "</tr></thead><tbody>" + types.map(function (t) { return '<tr data-name="' + esc(t.name) + '"><th>' + esc(t.name) + (t.active === false ? ' <span class="tag warn">Archived</span>' : "") + "</th>" + cols.map(function (c) { return '<td><input type="number" min="0" max="99999999.99" step="0.01" aria-label="' + esc(t.name + " " + c[1]) + '" data-c="' + c[0] + '" value="' + (t[c[0]] == null ? "" : esc(t[c[0]])) + '" placeholder="–"' + (isAdmin() ? "" : " disabled") + "></td>"; }).join("") + (isAdmin() ? '<td class="acts"><button class="btn btn-ghost btn-sm" data-action="rename">Rename</button><button class="btn btn-ghost btn-sm" data-action="archive">' + (t.active === false ? "Restore" : "Archive") + "</button></td>" : "") + "</tr>"; }).join("") + "</tbody></table></div>";
+    $$(".prices input").forEach(function (input) {
+      input.onchange = async function () {
+        if (!input.checkValidity()) { toast("Enter a valid non-negative price with at most two decimals.", true); input.focus(); return; }
+        var name = input.closest("tr").dataset.name, patch = {};
+        patch[input.dataset.c] = input.value === "" ? null : Number(input.value);
+        input.disabled = true;
+        try {
+          await API.savePrice(name, patch);
+          Object.assign(types.filter(function (t) { return t.name === name; })[0], patch);
+          toast("Price saved");
+        } catch (error) { toast(error.message, true); await route(); }
+        finally { input.disabled = false; }
+      };
+    });
+    function nameForm(type) {
+      var m = modal("<h3>" + (type ? "Rename vehicle" : "Add vehicle") + '</h3>' + (type ? "<p>Existing wash records will also use the new name.</p>" : "<p>Set its prices after adding it.</p>") + '<form id="type-form"><div class="field"><label for="type-name">Vehicle name</label><input id="type-name" required maxlength="80" value="' + esc(type ? type.name : "") + '"></div><div class="row"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="save-type">Save</button></div></form>');
+      $("#type-name", m).focus();
+      $("#type-form", m).onsubmit = async function (event) {
+        event.preventDefault();
+        var name = $("#type-name", m).value.trim();
+        if (!name) return toast("Enter a vehicle name.", true);
+        $("#save-type", m).disabled = true;
+        try {
+          if (type) await API.savePrice(type.name, { name: name }); else await API.addType(name);
+          m.close(); toast("Vehicle saved"); await route();
+        } catch (error) { toast(error.message, true); $("#save-type", m).disabled = false; }
+      };
+    }
+    if (isAdmin()) {
+      $("#add-type").onclick = function () { nameForm(); };
+      $(".prices").onclick = function (event) {
+        var button = event.target.closest("[data-action]");
+        if (!button) return;
+        var type = types.filter(function (t) { return t.name === button.closest("tr").dataset.name; })[0];
+        if (button.dataset.action === "rename") return nameForm(type);
+        var restore = type.active === false;
+        var m = modal("<h3>" + (restore ? "Restore" : "Archive") + " vehicle?</h3><p>" + esc(type.name) + (restore ? " will appear on the website and in new records again." : " will be hidden from the website and new records. Existing records will be kept.") + '</p><div class="row"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="confirm-type">' + (restore ? "Restore" : "Archive") + "</button></div>");
+        $("#confirm-type", m).onclick = async function () {
+          this.disabled = true;
+          try { await API.savePrice(type.name, { active: restore }); m.close(); toast(restore ? "Vehicle restored" : "Vehicle archived"); await route(); }
+          catch (error) { toast(error.message, true); this.disabled = false; }
+        };
+      };
+    }
   }
 
   async function teamView() {

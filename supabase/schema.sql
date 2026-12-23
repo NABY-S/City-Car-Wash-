@@ -41,6 +41,7 @@ $$;
 create table if not exists public.vehicle_types (
   name text primary key,
   sort_order int not null default 0,
+  active boolean not null default true,
   wash numeric(10,2) check (wash >= 0),
   engine numeric(10,2) check (engine >= 0),
   blow numeric(10,2) check (blow >= 0),
@@ -49,7 +50,9 @@ create table if not exists public.vehicle_types (
   premium numeric(10,2) check (premium >= 0),
   interior numeric(10,2) check (interior >= 0)
 );
-insert into public.vehicle_types (name, sort_order, wash, engine, blow, under, vacuum, premium, interior) values
+alter table public.vehicle_types add column if not exists active boolean not null default true;
+insert into public.vehicle_types (name, sort_order, wash, engine, blow, under, vacuum, premium, interior)
+select seed.* from (values
   ('Saloon / Sedan',    1,  20, 20, 15, 20, 30, 120, 100),
   ('SUV / 4x4',         2,  30, 30, 25, 30, 30, 150, 120),
   ('Motorbike (Motto)', 3,  15, null, null, null, null, null, null),
@@ -62,6 +65,8 @@ insert into public.vehicle_types (name, sort_order, wash, engine, blow, under, v
   ('Kia Rhino',        10,  50, 50, 40, 50, 30, null, null),
   ('Heavy Duty',       11, 100, null, 90, null, 30, null, null),
   ('Urvan',            12,  30, 30, 25, 30, 30, null, null)
+) as seed(name, sort_order, wash, engine, blow, under, vacuum, premium, interior)
+where not exists (select 1 from public.vehicle_types)
 on conflict (name) do nothing;
 
 -- ---------- one row per car washed ----------
@@ -110,7 +115,8 @@ alter table public.wash_records enable row level security;
 
 revoke all on public.staff, public.vehicle_types, public.wash_records, public.daily_totals, public.washer_totals from anon, authenticated;
 grant select, update on public.staff to authenticated;
-grant select, update on public.vehicle_types to authenticated;
+grant select on public.vehicle_types to anon;
+grant select, insert, update on public.vehicle_types to authenticated;
 grant select, insert, update, delete on public.wash_records to authenticated;
 grant select on public.daily_totals, public.washer_totals to authenticated;
 
@@ -124,6 +130,11 @@ create policy staff_admin_update on public.staff for update to authenticated
 
 drop policy if exists prices_read on public.vehicle_types;
 create policy prices_read on public.vehicle_types for select to authenticated using (public.staff_role() is not null);
+drop policy if exists prices_public_read on public.vehicle_types;
+create policy prices_public_read on public.vehicle_types for select to anon using (active);
+drop policy if exists prices_insert on public.vehicle_types;
+create policy prices_insert on public.vehicle_types for insert to authenticated
+  with check (public.staff_role() = 'admin');
 drop policy if exists prices_update on public.vehicle_types;
 create policy prices_update on public.vehicle_types for update to authenticated
   using (public.staff_role() = 'admin') with check (public.staff_role() = 'admin');
